@@ -1,0 +1,42 @@
+{
+  "Name": "My VPN",
+  "GlobalProxy": "true",
+  "UseChunkFiles": "false",
+  "RemoteDns": "8.8.8.8",
+  "DomesticDns": "77.88.8.8",
+  "RemoteDNSType": "DoH",
+  "RemoteDNSDomain": "https://8.8.8.8/dns-query",
+  "RemoteDNSIP": "8.8.8.8",
+  "DomesticDNSType": "DoH",
+  "DomesticDNSDomain": "https://77.88.8.8/dns-query",
+  "DomesticDNSIP": "77.88.8.8",
+  "LastUpdated": "1795600000",
+  "DnsHosts": {},
+  "RouteOrder": "block-proxy-direct",
+  "DirectSites": [
+    "geosite:private",
+    "geosite:category-ru",
+    "geosite:category-gov-ru",
+    "geosite:category-ip-geo-detect"
+  ],
+  "DirectIp": [
+    "geoip:private",
+    "geoip:ru"
+  ],
+  "ProxySites": [
+    "geosite:telegram",
+    "geosite:youtube",
+    "geosite:discord",
+    "geosite:openai",
+    "geosite:anthropic"
+  ],
+  "ProxyIp": [
+    "geoip:telegram"
+  ],
+  "BlockSites": [],
+  "BlockIp": [],
+  "DomainStrategy": "IPIfNonMatch",
+  "FakeDNS": "false",
+  "Geoipurl": "https://<ваш-хост>/geo/geoip.dat",
+  "Geositeurl": "https://<ваш-хост>/geo/geosite.dat"
+}

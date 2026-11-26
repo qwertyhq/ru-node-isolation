@@ -1,0 +1,105 @@
+{
+  "_comment": "Фрагмент клиентского XRAY_JSON-шаблона (Remnawave: Subscription → Templates → XRAY_JSON): dns + routing. Прокси-outbounds с тегами proxy* подставляет панель; балансировщик auto выбирает из них. Категории geosite/geoip должны существовать в гео-базе КЛИЕНТА.",
+  "dns": {
+    "tag": "dns-in",
+    "servers": [
+      "https://dns.google/dns-query"
+    ],
+    "queryStrategy": "UseIPv4"
+  },
+  "routing": {
+    "domainStrategy": "IPIfNonMatch",
+    "balancers": [
+      {
+        "tag": "auto",
+        "selector": [
+          "proxy"
+        ],
+        "strategy": {
+          "type": "leastPing"
+        }
+      }
+    ],
+    "rules": [
+      {
+        "_comment": "DNS ядра идёт туда же, куда финал, иначе DoH уходит в ПЕРВЫЙ outbound",
+        "inboundTag": [
+          "dns-in"
+        ],
+        "balancerTag": "auto"
+      },
+      {
+        "ip": [
+          "geoip:private"
+        ],
+        "outboundTag": "direct"
+      },
+      {
+        "_comment": "через VPN: заблокированное в РФ и то, что напрямую плохо работает. НЕ класть сюда домены на российских адресах",
+        "domain": [
+          "geosite:telegram",
+          "geosite:youtube",
+          "geosite:discord",
+          "geosite:openai",
+          "geosite:anthropic"
+        ],
+        "balancerTag": "auto"
+      },
+      {
+        "ip": [
+          "geoip:telegram"
+        ],
+        "balancerTag": "auto"
+      },
+      {
+        "_comment": "российское и детекторы IP/VPN — напрямую с устройства",
+        "domain": [
+          "geosite:category-ru",
+          "geosite:category-gov-ru",
+          "geosite:category-ip-geo-detect",
+          "regexp:\\.ru$",
+          "regexp:\\.su$",
+          "regexp:\\.xn--p1ai$"
+        ],
+        "outboundTag": "direct"
+      },
+      {
+        "_comment": "работает и для доменов: второй проход IPIfNonMatch с резолвом",
+        "ip": [
+          "geoip:ru"
+        ],
+        "outboundTag": "direct"
+      },
+      {
+        "_comment": "ФИНАЛ ТОЛЬКО IP-ШНЫЙ. port:0-65535 / network:tcp,udp здесь ломают geoip:ru для доменов",
+        "ip": [
+          "0.0.0.0/0",
+          "::/0"
+        ],
+        "balancerTag": "auto"
+      }
+    ]
+  },
+  "burstObservatory": {
+    "subjectSelector": [
+      "proxy"
+    ],
+    "pingConfig": {
+      "destination": "https://www.gstatic.com/generate_204",
+      "connectivity": "http://connectivitycheck.gstatic.com/generate_204",
+      "interval": "1m",
+      "timeout": "5s",
+      "sampling": 2
+    }
+  },
+  "outbounds": [
+    {
+      "tag": "direct",
+      "protocol": "freedom"
+    },
+    {
+      "tag": "block",
+      "protocol": "blackhole"
+    }
+  ]
+}

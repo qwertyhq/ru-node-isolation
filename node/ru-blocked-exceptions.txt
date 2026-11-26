@@ -1,0 +1,11 @@
+domain:echo.msk.ru
+domain:jut.su
+domain:kemono.su
+domain:moscowtimes.ru
+domain:novayagazeta.ru
+domain:republic.ru
+domain:seasonvar.ru
+domain:the-village.ru
+domain:theins.ru
+domain:tvrain.ru
+domain:youtube.ru
